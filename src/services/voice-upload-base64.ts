@@ -1,5 +1,6 @@
 /**
- * ZarinCall TypeScript SDK — بارگذاری فایل صوتی
+ * ZarinCall TypeScript SDK
+ * بارگذاری فایل صوتی
  *
  * @see https://www.zarincall.ir
  */
@@ -10,9 +11,6 @@ import { basename } from "node:path";
 import { apiError, request, type ApiResult } from "../core.js";
 
 const URL = "https://ws.zarincall.ir/apiv2/Voice/UploadBase64";
-
-/** مهلت پیش‌فرض این سرویس به ثانیه — ارسال فایل حجیم */
-const DEFAULT_TIMEOUT = 120;
 
 /** نتیجه‌ی بارگذاری فایل صوتی */
 export interface VoiceUploadBase64Data {
@@ -25,13 +23,13 @@ export interface VoiceUploadBase64Data {
  *
  * @param fileName نام فایل صوتی همراه با پسوند
  * @param fileByteBase64 محتوای فایل به‌صورت Base64
- * @param timeout مهلت پاسخ به ثانیه؛ پیش‌فرض ۱۲۰ ثانیه، به‌دلیل ارسال فایل حجیم
+ * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
  * @returns شناسه‌ی فایل صوتی در data.VoiceID
  */
 export function voiceUploadBase64(
   fileName: string,
   fileByteBase64: string,
-  timeout: number = DEFAULT_TIMEOUT,
+  timeout?: number,
 ): Promise<ApiResult<VoiceUploadBase64Data>> {
   return request<VoiceUploadBase64Data>(
     URL,
@@ -44,12 +42,12 @@ export function voiceUploadBase64(
  * خواندن فایل صوتی از روی دیسک و بارگذاری آن با voiceUploadBase64
  *
  * @param path مسیر فایل صوتی
- * @param timeout مهلت پاسخ به ثانیه؛ پیش‌فرض ۱۲۰ ثانیه، به‌دلیل ارسال فایل حجیم
+ * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
  * @returns شناسه‌ی فایل صوتی در data.VoiceID
  */
 export function voiceUploadFile(
   path: string,
-  timeout: number = DEFAULT_TIMEOUT,
+  timeout?: number,
 ): Promise<ApiResult<VoiceUploadBase64Data>> {
   return readFile(path, "base64").then(
     (content) => voiceUploadBase64(basename(path), content, timeout),

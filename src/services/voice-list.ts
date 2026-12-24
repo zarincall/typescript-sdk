@@ -1,17 +1,14 @@
 /**
- * ZarinCall TypeScript SDK — فهرست فایل‌های صوتی
+ * ZarinCall TypeScript SDK
+ * فهرست فایل‌های صوتی
  *
  * @see https://www.zarincall.ir
  */
 
-import { config } from "../config.js";
 import { request, type ApiResult } from "../core.js";
 import type { VoiceDataModel, VoiceStatus } from "./voice-get.js";
 
 const URL = "https://ws.zarincall.ir/apiv2/Voice/List";
-
-/** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-const DEFAULT_TIMEOUT = config.timeout;
 
 /** فیلترها و صفحه‌بندی فهرست فایل‌های صوتی */
 export interface VoiceListInput {
@@ -27,7 +24,7 @@ export interface VoiceListInput {
   pageSize?: number;
   /** کلیدواژه‌ی جستجو */
   search?: string;
-  /** مهلت پاسخ به ثانیه؛ پیش‌فرض ۳۰ ثانیه (تنظیم سراسری)، چون سرویس سبک است */
+  /** مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری */
   timeout?: number;
 }
 
@@ -40,7 +37,7 @@ export interface VoiceListData {
 /**
  * فهرست صفحه‌بندی‌شده‌ی فایل‌های صوتی حساب
  *
- * @param input فیلترها و صفحه‌بندی فهرست فایل‌های صوتی؛ مهلت پاسخ با input.timeout، پیش‌فرض ۳۰ ثانیه (تنظیم سراسری)، چون سرویس سبک است
+ * @param input فیلترها و صفحه‌بندی فهرست فایل‌های صوتی؛ مقدار Timeout با input.timeout
  * @returns فهرست فایل‌ها در data.DataList
  */
 export function voiceList(input: VoiceListInput = {}): Promise<ApiResult<VoiceListData>> {
@@ -54,6 +51,6 @@ export function voiceList(input: VoiceListInput = {}): Promise<ApiResult<VoiceLi
       PageSize: input.pageSize ?? 100,
       Search: input.search,
     },
-    input.timeout ?? DEFAULT_TIMEOUT,
+    input.timeout,
   );
 }

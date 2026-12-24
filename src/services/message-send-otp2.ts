@@ -1,16 +1,13 @@
 /**
- * ZarinCall TypeScript SDK — ارسال کد تایید با پیش‌اعلان (OTP2)
+ * ZarinCall TypeScript SDK
+ * ارسال کد تایید با پیش‌اعلان (OTP2)
  *
  * @see https://www.zarincall.ir
  */
 
-import { config } from "../config.js";
 import { request, type ApiResult } from "../core.js";
 
 const URL = "https://ws.zarincall.ir/apiv2/Message/SendOTP2";
-
-/** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-const DEFAULT_TIMEOUT = config.timeout;
 
 /** نتیجه‌ی ارسال کد تایید با پیش‌اعلان (OTP2) */
 export interface MessageSendOtp2Data {
@@ -26,14 +23,14 @@ export interface MessageSendOtp2Data {
  * @param voiceId شناسه‌ی فایل صوتی پیش‌اعلان
  * @param code کد تاییدی که برای گیرنده خوانده می‌شود
  * @param number شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی
- * @param timeout مهلت پاسخ به ثانیه؛ پیش‌فرض ۳۰ ثانیه (تنظیم سراسری)، چون سرویس سبک است
+ * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
  * @returns شناسه‌ی پیام در data.MsgID
  */
 export function messageSendOtp2(
   voiceId: string,
   code: string,
   number: string,
-  timeout: number = DEFAULT_TIMEOUT,
+  timeout?: number,
 ): Promise<ApiResult<MessageSendOtp2Data>> {
   return request<MessageSendOtp2Data>(
     URL,

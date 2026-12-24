@@ -1,6 +1,6 @@
 /**
- * ZarinCall TypeScript SDK — ورودی اصلی
- * همه‌ی سرویس‌ها و تایپ‌ها از همین فایل export می‌شوند
+ * ZarinCall TypeScript SDK
+ * ورودی اصلی؛ همه‌ی سرویس‌ها و تایپ‌ها از همین فایل export می‌شوند
  *
  * @see https://www.zarincall.ir
  */
@@ -11,6 +11,7 @@ export * from "./services/connection-new.js";
 export * from "./services/connection-confirm.js";
 export * from "./services/connection-is-valid.js";
 export * from "./services/connection-terminate.js";
+export * from "./services/connection-check.js";
 export * from "./services/message-send.js";
 export * from "./services/message-send-ivc.js";
 export * from "./services/message-send-smart.js";

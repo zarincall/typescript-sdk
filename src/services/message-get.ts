@@ -1,16 +1,13 @@
 /**
- * ZarinCall TypeScript SDK — دریافت اطلاعات پیام صوتی
+ * ZarinCall TypeScript SDK
+ * دریافت اطلاعات پیام صوتی
  *
  * @see https://www.zarincall.ir
  */
 
-import { config } from "../config.js";
 import { request, type ApiResult } from "../core.js";
 
 const URL = "https://ws.zarincall.ir/apiv2/Message/Get";
-
-/** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-const DEFAULT_TIMEOUT = config.timeout;
 
 /** وضعیت ارسال پیام */
 export type SendStatus = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8;
@@ -57,12 +54,12 @@ export interface MessageGetData {
  * وضعیت ارسال و تعداد موفق و ناموفق یک پیام
  *
  * @param msgId شناسه‌ی پیام صوتی
- * @param timeout مهلت پاسخ به ثانیه؛ پیش‌فرض ۳۰ ثانیه (تنظیم سراسری)، چون سرویس سبک است
+ * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
  * @returns اطلاعات پیام در data.Data
  */
 export function messageGet(
   msgId: string,
-  timeout: number = DEFAULT_TIMEOUT,
+  timeout?: number,
 ): Promise<ApiResult<MessageGetData>> {
   return request<MessageGetData>(URL, { MsgID: msgId }, timeout);
 }

@@ -1,16 +1,13 @@
 /**
- * ZarinCall TypeScript SDK — ثبت‌نام کاربر
+ * ZarinCall TypeScript SDK
+ * ثبت‌نام کاربر
  *
  * @see https://www.zarincall.ir
  */
 
-import { config } from "../config.js";
 import { request, type ApiResult } from "../core.js";
 
 const URL = "https://ws.zarincall.ir/apiv2/User/SignUp";
-
-/** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-const DEFAULT_TIMEOUT = config.timeout;
 
 /** ورودی ثبت‌نام کاربر */
 export interface UserSignUpInput {
@@ -28,7 +25,7 @@ export interface UserSignUpInput {
   company?: string;
   /** آدرس ایمیل */
   email?: string;
-  /** مهلت پاسخ به ثانیه؛ پیش‌فرض ۳۰ ثانیه (تنظیم سراسری)، چون سرویس سبک است */
+  /** مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری */
   timeout?: number;
 }
 
@@ -41,7 +38,7 @@ export interface UserSignUpData {
 /**
  * ثبت‌نام کاربر زیرمجموعه‌ی کسب‌وکار
  *
- * @param input ورودی ثبت‌نام کاربر؛ مهلت پاسخ با input.timeout، پیش‌فرض ۳۰ ثانیه (تنظیم سراسری)، چون سرویس سبک است
+ * @param input ورودی ثبت‌نام کاربر؛ مقدار Timeout با input.timeout
  * @returns شناسه‌ی کاربر در data.ID
  */
 export function userSignUp(input: UserSignUpInput): Promise<ApiResult<UserSignUpData>> {
@@ -56,6 +53,6 @@ export function userSignUp(input: UserSignUpInput): Promise<ApiResult<UserSignUp
       Company: input.company,
       Email: input.email,
     },
-    input.timeout ?? DEFAULT_TIMEOUT,
+    input.timeout,
   );
 }

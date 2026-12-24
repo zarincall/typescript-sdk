@@ -1,5 +1,6 @@
 /**
- * ZarinCall TypeScript SDK — تبدیل متن به فایل صوتی
+ * ZarinCall TypeScript SDK
+ * تبدیل متن به فایل صوتی
  *
  * @see https://www.zarincall.ir
  */
@@ -7,9 +8,6 @@
 import { request, type ApiResult } from "../core.js";
 
 const URL = "https://ws.zarincall.ir/apiv2/Voice/TextToVoice";
-
-/** مهلت پیش‌فرض این سرویس به ثانیه — پردازش زمان‌بر تبدیل متن به صوت */
-const DEFAULT_TIMEOUT = 120;
 
 /** ورودی تبدیل متن به فایل صوتی */
 export interface VoiceTextToVoiceInput {
@@ -23,7 +21,7 @@ export interface VoiceTextToVoiceInput {
   speechType: 1 | 2;
   /** مدت نگه‌داری فایل به روز؛ 0 یعنی فقط تبدیل */
   saveDays: number;
-  /** مهلت پاسخ به ثانیه؛ پیش‌فرض ۱۲۰ ثانیه، به‌دلیل پردازش زمان‌بر تبدیل متن به صوت */
+  /** مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری */
   timeout?: number;
 }
 
@@ -38,7 +36,7 @@ export interface VoiceTextToVoiceData {
 /**
  * ساخت فایل صوتی از متن با گوینده‌ی آقا یا خانم
  *
- * @param input ورودی تبدیل متن به فایل صوتی؛ مهلت پاسخ با input.timeout، پیش‌فرض ۱۲۰ ثانیه، به‌دلیل پردازش زمان‌بر تبدیل متن به صوت
+ * @param input ورودی تبدیل متن به فایل صوتی؛ مقدار Timeout با input.timeout
  * @returns شناسه‌ی فایل در data.VoiceID یا محتوای آن در data.VoiceBase64
  */
 export function voiceTextToVoice(input: VoiceTextToVoiceInput): Promise<ApiResult<VoiceTextToVoiceData>> {
@@ -51,6 +49,6 @@ export function voiceTextToVoice(input: VoiceTextToVoiceInput): Promise<ApiResul
       SpeechType: input.speechType,
       SaveDays: input.saveDays,
     },
-    input.timeout ?? DEFAULT_TIMEOUT,
+    input.timeout,
   );
 }

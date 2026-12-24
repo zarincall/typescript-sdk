@@ -1,6 +1,6 @@
 {
   "name": "@zarincall/sdk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "SDK رسمی TypeScript زرین کال برای پیام صوتی، تماس تعاملی و هوشمند و کد تایید تلفنی (OTP)",
   "type": "module",
   "license": "MIT",

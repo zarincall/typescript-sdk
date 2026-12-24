@@ -1,5 +1,6 @@
 /**
- * ZarinCall TypeScript SDK — نمونه استفاده
+ * ZarinCall TypeScript SDK
+ * نمونه‌ی استفاده؛ ارسال کد تایید تلفنی (OTP)
  *
  * @see https://www.zarincall.ir
  */

@@ -1,16 +1,13 @@
 /**
- * ZarinCall TypeScript SDK — تایید نشست
+ * ZarinCall TypeScript SDK
+ * تایید نشست
  *
  * @see https://www.zarincall.ir
  */
 
-import { config } from "../config.js";
 import { request, type ApiResult } from "../core.js";
 
 const URL = "https://ws.zarincall.ir/apiv2/Connection/Confirm";
-
-/** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-const DEFAULT_TIMEOUT = config.timeout;
 
 /** نتیجه‌ی تایید نشست */
 export interface ConnectionConfirmData {
@@ -23,13 +20,13 @@ export interface ConnectionConfirmData {
  *
  * @param token توکن موقت دریافت‌شده از connectionNew
  * @param verifyCode کد پیامک‌شده برای کاربر
- * @param timeout مهلت پاسخ به ثانیه؛ پیش‌فرض ۳۰ ثانیه (تنظیم سراسری)، چون سرویس سبک است
+ * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
  * @returns شناسه‌ی نشست در data.ID
  */
 export function connectionConfirm(
   token: string,
   verifyCode: string,
-  timeout: number = DEFAULT_TIMEOUT,
+  timeout?: number,
 ): Promise<ApiResult<ConnectionConfirmData>> {
   return request<ConnectionConfirmData>(URL, { Token: token, VerifyCode: verifyCode }, timeout);
 }

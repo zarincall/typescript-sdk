@@ -1,16 +1,13 @@
 /**
- * ZarinCall TypeScript SDK — دریافت مشخصات فایل صوتی
+ * ZarinCall TypeScript SDK
+ * دریافت مشخصات فایل صوتی
  *
  * @see https://www.zarincall.ir
  */
 
-import { config } from "../config.js";
 import { request, type ApiResult } from "../core.js";
 
 const URL = "https://ws.zarincall.ir/apiv2/Voice/Get";
-
-/** مهلت پیش‌فرض این سرویس به ثانیه — سرویس سبک، از تنظیم سراسری */
-const DEFAULT_TIMEOUT = config.timeout;
 
 /** وضعیت فایل صوتی */
 export type VoiceStatus = 0 | 2 | 3;
@@ -47,12 +44,12 @@ export interface VoiceGetData {
  * مشخصات یک فایل صوتی ذخیره‌شده
  *
  * @param voiceId شناسه‌ی فایل صوتی
- * @param timeout مهلت پاسخ به ثانیه؛ پیش‌فرض ۳۰ ثانیه (تنظیم سراسری)، چون سرویس سبک است
+ * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
  * @returns مشخصات فایل در data.Data
  */
 export function voiceGet(
   voiceId: string,
-  timeout: number = DEFAULT_TIMEOUT,
+  timeout?: number,
 ): Promise<ApiResult<VoiceGetData>> {
   return request<VoiceGetData>(URL, { VoiceID: voiceId }, timeout);
 }

@@ -1,5 +1,6 @@
 /**
- * ZarinCall TypeScript SDK — ارسال پیام صوتی هوشمند
+ * ZarinCall TypeScript SDK
+ * ارسال پیام صوتی هوشمند
  *
  * @see https://www.zarincall.ir
  */
@@ -7,9 +8,6 @@
 import { request, type ApiResult } from "../core.js";
 
 const URL = "https://ws.zarincall.ir/apiv2/Message/SendSmart";
-
-/** مهلت پیش‌فرض این سرویس به ثانیه — تبدیل متن هر گیرنده به صوت */
-const DEFAULT_TIMEOUT = 120;
 
 /** پیام اختصاصی یک گیرنده */
 export interface MessageSendSmartItem {
@@ -39,12 +37,12 @@ export interface MessageSendSmartData {
  * این سرویس تماس واقعی برقرار می‌کند و اعتبار حساب شما را مصرف می‌کند.
  *
  * @param data فهرست پیام‌ها؛ هر عضو برای یک گیرنده
- * @param timeout مهلت پاسخ به ثانیه؛ پیش‌فرض ۱۲۰ ثانیه، به‌دلیل تبدیل متن هر گیرنده به صوت
+ * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
  * @returns شناسه‌های پیام در data.MsgIDs
  */
 export function messageSendSmart(
   data: MessageSendSmartItem[],
-  timeout: number = DEFAULT_TIMEOUT,
+  timeout?: number,
 ): Promise<ApiResult<MessageSendSmartData>> {
   return request<MessageSendSmartData>(URL, { Data: data }, timeout);
 }
