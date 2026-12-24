@@ -1,0 +1,19 @@
+# وابستگی‌ها و خروجی build
+node_modules/
+dist/
+*.tsbuildinfo
+*.tgz
+
+# فایل‌هایی که ممکن است کلید در آن‌ها باشد
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+
+# لاگ‌ها و فایل‌های سیستم
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

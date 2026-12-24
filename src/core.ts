@@ -1,0 +1,105 @@
+/**
+ * ZarinCall TypeScript SDK — هسته
+ * تنها فایلی که درخواست HTTP ارسال می‌کند
+ *
+ * @see https://www.zarincall.ir
+ */
+
+import { Agent, fetch } from "undici";
+
+import { config } from "./config.js";
+
+/**
+ * فقط وقتی sslVerify خاموش باشد ساخته می‌شود؛ یک بار برای کل برنامه.
+ * هشدار: خاموش کردن sslVerify امنیت ارتباط را از بین می‌برد.
+ */
+const insecureAgent = config.sslVerify
+  ? undefined
+  : new Agent({ connect: { rejectUnauthorized: false } });
+
+/** خروجی یکسان همه‌ی سرویس‌ها */
+export interface ApiResult<T> {
+  /** فقط وقتی true است که R_Success سرویس true باشد */
+  success: boolean;
+  /** مقدار R_Code سرویس */
+  code: number;
+  /** در حالت خطا هرگز null نیست */
+  message: string | null;
+  /** فیلدهای نتیجه‌ی سرویس؛ در حالت خطا خالی است */
+  data: T | null;
+}
+
+/** پیام پیش‌فرض خطا وقتی سرویس پیامی نداده باشد */
+const DEFAULT_MESSAGE = "درخواست ناموفق بود.";
+
+/** ساخت خروجی خطا با همان ساختار پاسخ موفق */
+export function apiError<T>(message: string, code = 0): ApiResult<T> {
+  return { success: false, code, message, data: null };
+}
+
+/**
+ * ارسال درخواست به وب‌سرویس‌های زرین کال
+ *
+ * @param url آدرس کامل و ثابت سرویس
+ * @param body بدنه‌ی درخواست
+ * @param timeout مهلت پاسخ به ثانیه — از سرویس می‌آید؛ اگر داده نشد مقدار سراسری
+ */
+export async function request<T>(
+  url: string,
+  body: unknown,
+  timeout: number = config.timeout,
+): Promise<ApiResult<T>> {
+  // ۱) نمونه‌ی خروجی — قبل از try ساخته می‌شود و در هر شرایطی همین برگردانده می‌شود
+  const result = apiError<T>(DEFAULT_MESSAGE);
+
+  try {
+    // ۲) ارتباط با سرور
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${config.token}`,
+      },
+      body: JSON.stringify(body),
+      // timeout به ثانیه است (مثل همه‌ی SDK های زرین کال)؛ فقط همین‌جا به میلی‌ثانیه تبدیل می‌شود
+      signal: AbortSignal.timeout(timeout * 1000),
+      ...(insecureAgent ? { dispatcher: insecureAgent } : {}),
+    });
+
+    // پاسخ سرور، با هر کد HTTP، به قالب استاندارد تبدیل می‌شود
+    // JSON نامعتبر یا خارج از قالب → خطا → catch
+    const envelope: unknown = await response.json();
+
+    if (envelope === null || typeof envelope !== "object" || !("R_Success" in envelope)) {
+      throw new Error("پاسخ سرور قالب استاندارد ندارد.");
+    }
+
+    // هر فیلدی به‌جز چهار فیلد وضعیت، نتیجه‌ی سرویس است
+    const { R_Success, R_Code, R_Error, R_Message, ...fields } =
+      envelope as Record<string, unknown>;
+
+    const success = R_Success === true;
+    const code = typeof R_Code === "number" ? R_Code : 0;
+    const data = success && Object.keys(fields).length > 0 ? (fields as T) : null;
+
+    // اگر پیام خالی بود، متن خطای سرویس جای آن می‌نشیند
+    const text = [R_Message, R_Error].find(
+      (value): value is string => typeof value === "string" && value !== "",
+    );
+
+    // پر کردن result — آخرین دستور داخل try
+    // کاربر هرگز نباید خطای بی‌پیام ببیند
+    result.success = success;
+    result.code = code;
+    result.message = text ?? (success ? null : DEFAULT_MESSAGE);
+    result.data = data;
+  } catch (err) {
+    // ۳) هر خطایی (اتصال، مهلت پاسخ، JSON نامعتبر) — فقط message پر می‌شود
+    const text = err instanceof Error ? err.message : String(err);
+    result.message = text !== "" ? text : DEFAULT_MESSAGE;
+  }
+
+  // ۴) تنها نقطه‌ی بازگشت
+  return result;
+}

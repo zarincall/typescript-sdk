@@ -1,0 +1,32 @@
+{
+  "name": "@zarincall/sdk",
+  "version": "1.0.0",
+  "description": "SDK رسمی TypeScript زرین کال برای پیام صوتی، تماس تعاملی و هوشمند و کد تایید تلفنی (OTP)",
+  "type": "module",
+  "license": "MIT",
+  "author": "ZarinCall",
+  "homepage": "https://www.zarincall.ir",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zarincall/typescript-sdk.git"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "exports": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "files": [
+    "dist/src",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "undici": "^8.14.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^7.1.2"
+  }
+}
