@@ -23,7 +23,7 @@ export interface MessageSendOtpData {
  * @param code کد تاییدی که برای گیرنده خوانده می‌شود
  * @param number شماره‌ی موبایل یا تلفن ثابت گیرنده با صفر ابتدایی
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns شناسه‌ی پیام در data.MsgID
+ * @returns شناسه‌ی پیام در MsgID
  */
 export function messageSendOtp(
   code: string,

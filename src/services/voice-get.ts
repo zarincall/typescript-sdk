@@ -45,7 +45,7 @@ export interface VoiceGetData {
  *
  * @param voiceId شناسه‌ی فایل صوتی
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns مشخصات فایل در data.Data
+ * @returns مشخصات فایل در Data
  */
 export function voiceGet(
   voiceId: string,

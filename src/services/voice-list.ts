@@ -38,7 +38,7 @@ export interface VoiceListData {
  * فهرست صفحه‌بندی‌شده‌ی فایل‌های صوتی حساب
  *
  * @param input فیلترها و صفحه‌بندی فهرست فایل‌های صوتی؛ مقدار Timeout با input.timeout
- * @returns فهرست فایل‌ها در data.DataList
+ * @returns فهرست فایل‌ها در DataList
  */
 export function voiceList(input: VoiceListInput = {}): Promise<ApiResult<VoiceListData>> {
   return request<VoiceListData>(

@@ -15,12 +15,12 @@ const URL = "https://ws.zarincall.ir/apiv2/Connection/Terminate";
  * @param userId شناسه‌ی کاربر
  * @param id شناسه‌ی نشست
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns موفقیت در success؛ data در این سرویس خالی است
+ * @returns نتیجه در R_Success
  */
 export function connectionTerminate(
   userId: string,
   id: string,
   timeout?: number,
-): Promise<ApiResult<null>> {
-  return request<null>(URL, { UserID: userId, ID: id }, timeout);
+): Promise<ApiResult> {
+  return request(URL, { UserID: userId, ID: id }, timeout);
 }

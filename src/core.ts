@@ -17,28 +17,37 @@ const insecureAgent = config.sslVerify
   ? undefined
   : new Agent({ connect: { rejectUnauthorized: false } });
 
-/** قرارداد خروجی همه‌ی سرویس‌ها */
-export interface ApiResult<T> {
-  /** فقط وقتی true است که R_Success سرویس true باشد */
-  success: boolean;
-  /** مقدار R_Code سرویس */
-  code: number;
-  /** در حالت خطا هرگز null نیست */
-  message: string | null;
-  /** فیلدهای نتیجه‌ی سرویس؛ در حالت خطا null است */
-  data: T | null;
+/** فیلدهای وضعیت؛ با همان نام OpenAPI در پاسخ همه‌ی سرویس‌ها */
+export interface ApiStatus {
+  /** فقط وقتی true است که سرویس موفق بوده باشد */
+  R_Success: boolean;
+  /** کد نتیجه‌ی سرویس */
+  R_Code: number;
+  /** عنوان خطای سرویس */
+  R_Error: string | null;
+  /** پیام سرویس یا دلیل خطا */
+  R_Message: string | null;
 }
 
-/** پیام پیش‌فرض خطا وقتی سرویس پیامی نداده باشد */
+/**
+ * خروجی همه‌ی سرویس‌ها، عیناً با ساختار OpenAPI: فیلدهای وضعیت و کنار آن‌ها فیلدهای نتیجه (T).
+ * پس از بررسی R_Success، فیلدهای نتیجه بدون بررسی اضافه در دسترس‌اند.
+ */
+export type ApiResult<T = unknown> =
+  | (ApiStatus & { R_Success: true } & T)
+  | (ApiStatus & { R_Success: false } & Partial<T>);
+
+/** پیام پیش‌فرض خطا پیش از دریافت پاسخ سرور */
 const DEFAULT_MESSAGE = "درخواست ناموفق بود.";
 
 /** پیام کلیدی که قابل قرار گرفتن در هدر نیست؛ مقدار کلید در پیام نمی‌آید */
 const INVALID_TOKEN_MESSAGE =
   "کلید قالب درستی ندارد؛ آن را دوباره از پنل https://my.zarincall.ir کپی کنید.";
 
-/** ساخت خروجی خطا با همان ساختار پاسخ موفق */
+/** ساخت خروجی خطا با همان فیلدهای وضعیت OpenAPI */
 export function apiError<T>(message: string, code = 0): ApiResult<T> {
-  return { success: false, code, message, data: null };
+  const status = { R_Success: false, R_Code: code, R_Error: null, R_Message: message };
+  return status as ApiResult<T>;
 }
 
 /** تبدیل ورودی GET به query string؛ پارامتر بدون مقدار ارسال نمی‌شود */
@@ -63,7 +72,7 @@ export async function request<T>(
   method: "GET" | "POST" = "POST",
 ): Promise<ApiResult<T>> {
   // ۱) نمونه‌ی خروجی — قبل از try ساخته می‌شود و در هر شرایطی همین برگردانده می‌شود
-  const result = apiError<T>(DEFAULT_MESSAGE);
+  let result = apiError<T>(DEFAULT_MESSAGE);
 
   try {
     // ۲) ارتباط با سرور
@@ -84,41 +93,31 @@ export async function request<T>(
       ...(insecureAgent ? { dispatcher: insecureAgent } : {}),
     });
 
-    // پاسخ سرور، با هر کد HTTP، به قالب استاندارد تبدیل می‌شود
-    // JSON نامعتبر یا خارج از قالب → خطا → catch
-    // تنها پاسخ متنی، Connection/Check است که با ok شروع می‌شود و فیلد R_Success ندارد
+    // پاسخ سرور، با هر کد HTTP، همان‌طور که رسیده برگردانده می‌شود
+    // JSON نامعتبر یا بدون R_Success → خطا → catch
+    // تنها پاسخ متنی، Connection/Check است که با ok شروع می‌شود؛ متن آن در R_Message می‌آید
     const raw = await response.text();
     const plain = raw.trim().replaceAll('"', "");
     const isText = url.endsWith("/Connection/Check") && plain.startsWith("ok");
-    const envelope: unknown = isText ? { R_Success: true } : JSON.parse(raw);
+    const answer: unknown = isText
+      ? { R_Success: true, R_Code: 0, R_Error: null, R_Message: plain }
+      : JSON.parse(raw);
 
-    if (envelope === null || typeof envelope !== "object" || !("R_Success" in envelope)) {
+    if (
+      answer === null ||
+      typeof answer !== "object" ||
+      !("R_Success" in answer) ||
+      typeof answer.R_Success !== "boolean"
+    ) {
       throw new Error("پاسخ سرور قالب استاندارد ندارد.");
     }
 
-    // هر فیلدی به‌جز چهار فیلد وضعیت، نتیجه‌ی سرویس است
-    const { R_Success, R_Code, R_Error, R_Message, ...fields } =
-      envelope as Record<string, unknown>;
-
-    const success = R_Success === true;
-    const code = typeof R_Code === "number" ? R_Code : 0;
-    const data = success && Object.keys(fields).length > 0 ? (fields as T) : null;
-
-    // اگر پیام خالی بود، متن خطای سرویس جای آن می‌نشیند
-    const text = [R_Message, R_Error].find(
-      (value): value is string => typeof value === "string" && value !== "",
-    );
-
     // پر کردن result — آخرین دستور داخل try
-    // کاربر هرگز نباید خطای بی‌پیام ببیند
-    result.success = success;
-    result.code = code;
-    result.message = text ?? (success ? null : DEFAULT_MESSAGE);
-    result.data = isText ? (plain as T) : data;
+    result = answer as ApiResult<T>;
   } catch (err) {
-    // ۳) هر خطایی (اتصال، Timeout، JSON نامعتبر) — فقط message پر می‌شود
+    // ۳) هر خطایی (اتصال، Timeout، JSON نامعتبر) — فقط R_Message پر می‌شود
     const text = err instanceof Error ? err.message : String(err);
-    result.message = text !== "" ? text : DEFAULT_MESSAGE;
+    result.R_Message = text !== "" ? text : DEFAULT_MESSAGE;
   }
 
   // ۴) تنها نقطه‌ی بازگشت

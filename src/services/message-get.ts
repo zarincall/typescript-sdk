@@ -55,7 +55,7 @@ export interface MessageGetData {
  *
  * @param msgId شناسه‌ی پیام صوتی
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns اطلاعات پیام در data.Data
+ * @returns اطلاعات پیام در Data
  */
 export function messageGet(
   msgId: string,

@@ -19,7 +19,7 @@ export interface UserGetPulseData {
  * مانده‌ی اعتبار حساب بر حسب پالس
  *
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns مانده‌ی اعتبار در data.Pulse
+ * @returns مانده‌ی اعتبار در Pulse
  */
 export function userGetPulse(timeout?: number): Promise<ApiResult<UserGetPulseData>> {
   return request<UserGetPulseData>(URL, {}, timeout);

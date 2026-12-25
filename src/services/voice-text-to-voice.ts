@@ -37,7 +37,7 @@ export interface VoiceTextToVoiceData {
  * ساخت فایل صوتی از متن با گوینده‌ی آقا یا خانم
  *
  * @param input ورودی تبدیل متن به فایل صوتی؛ مقدار Timeout با input.timeout
- * @returns شناسه‌ی فایل در data.VoiceID یا محتوای آن در data.VoiceBase64
+ * @returns شناسه‌ی فایل در VoiceID یا محتوای آن در VoiceBase64
  */
 export function voiceTextToVoice(input: VoiceTextToVoiceInput): Promise<ApiResult<VoiceTextToVoiceData>> {
   return request<VoiceTextToVoiceData>(

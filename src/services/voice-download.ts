@@ -22,7 +22,7 @@ export interface VoiceDownloadData {
  *
  * @param voiceId شناسه‌ی فایل صوتی
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns نام و محتوای فایل در data.FileName و data.FileByteBase64
+ * @returns نام و محتوای فایل در FileName و FileByteBase64
  */
 export function voiceDownload(
   voiceId: string,

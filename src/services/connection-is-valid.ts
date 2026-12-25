@@ -14,11 +14,11 @@ const URL = "https://ws.zarincall.ir/apiv2/Connection/IsValid";
  *
  * @param id شناسه‌ی نشست
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns موفقیت در success؛ data در این سرویس خالی است
+ * @returns نتیجه در R_Success
  */
 export function connectionIsValid(
   id: string,
   timeout?: number,
-): Promise<ApiResult<null>> {
-  return request<null>(URL, { ID: id }, timeout);
+): Promise<ApiResult> {
+  return request(URL, { ID: id }, timeout);
 }

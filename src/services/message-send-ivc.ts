@@ -26,7 +26,7 @@ export interface MessageSendIvcData {
  * @param digit عدد تعاملی که مخاطب شماره‌گیری می‌کند
  * @param sms متن پیامک تعاملی
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns شناسه‌ی پیام در data.MsgID
+ * @returns شناسه‌ی پیام در MsgID
  */
 export function messageSendIvc(
   voiceId: string,
@@ -55,7 +55,7 @@ export function messageSendIvc(
  * @param digit عدد تعاملی که مخاطب شماره‌گیری می‌کند
  * @param sms متن پیامک تعاملی
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns شناسه‌ی پیام در data.MsgID
+ * @returns شناسه‌ی پیام در MsgID
  */
 export function messageSendIvcGet(
   voiceId: string,

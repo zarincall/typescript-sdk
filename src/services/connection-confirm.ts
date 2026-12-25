@@ -21,7 +21,7 @@ export interface ConnectionConfirmData {
  * @param token توکن موقت دریافت‌شده از connectionNew
  * @param verifyCode کد پیامک‌شده برای کاربر
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns شناسه‌ی نشست در data.ID
+ * @returns شناسه‌ی نشست در ID
  */
 export function connectionConfirm(
   token: string,

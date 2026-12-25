@@ -5,7 +5,7 @@
  * @see https://www.zarincall.ir
  */
 
-export type { ApiResult } from "./core.js";
+export type { ApiResult, ApiStatus } from "./core.js";
 
 export * from "./services/connection-new.js";
 export * from "./services/connection-confirm.js";

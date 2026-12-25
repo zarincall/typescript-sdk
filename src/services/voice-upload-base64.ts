@@ -24,7 +24,7 @@ export interface VoiceUploadBase64Data {
  * @param fileName نام فایل صوتی همراه با پسوند
  * @param fileByteBase64 محتوای فایل به‌صورت Base64
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns شناسه‌ی فایل صوتی در data.VoiceID
+ * @returns شناسه‌ی فایل صوتی در VoiceID
  */
 export function voiceUploadBase64(
   fileName: string,
@@ -43,7 +43,7 @@ export function voiceUploadBase64(
  *
  * @param path مسیر فایل صوتی
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns شناسه‌ی فایل صوتی در data.VoiceID
+ * @returns شناسه‌ی فایل صوتی در VoiceID
  */
 export function voiceUploadFile(
   path: string,

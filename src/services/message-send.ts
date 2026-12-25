@@ -24,7 +24,7 @@ export interface MessageSendData {
  * @param voiceId شناسه‌ی فایل صوتی
  * @param numbers شماره‌ی موبایل یا تلفن ثابت گیرندگان با صفر ابتدایی
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns شناسه‌ی پیام در data.MsgID
+ * @returns شناسه‌ی پیام در MsgID
  */
 export function messageSend(
   voiceId: string,
@@ -45,7 +45,7 @@ export function messageSend(
  * @param voiceId شناسه‌ی فایل صوتی
  * @param numbers شماره‌ی گیرنده با صفر ابتدایی
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns شناسه‌ی پیام در data.MsgID
+ * @returns شناسه‌ی پیام در MsgID
  */
 export function messageSendGet(
   voiceId: string,

@@ -23,7 +23,7 @@ export interface ConnectionNewData {
  * @param mobile شماره‌ی موبایل کاربر
  * @param description شرح نشست
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns توکن موقت در data.Token
+ * @returns توکن موقت در Token
  */
 export function connectionNew(
   businessId: string,

@@ -16,11 +16,11 @@ const URL = "https://ws.zarincall.ir/apiv2/Message/Delete";
  *
  * @param msgId شناسه‌ی پیام صوتی
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns موفقیت در success؛ data در این سرویس خالی است
+ * @returns نتیجه در R_Success
  */
 export function messageDelete(
   msgId: string,
   timeout?: number,
-): Promise<ApiResult<null>> {
-  return request<null>(URL, { MsgID: msgId }, timeout);
+): Promise<ApiResult> {
+  return request(URL, { MsgID: msgId }, timeout);
 }

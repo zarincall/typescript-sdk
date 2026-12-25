@@ -2,7 +2,7 @@
 
 # زرین کال – SDK رسمی TypeScript
 
-نسخه‌ی `1.1.0` — Node.js 22.19 و بالاتر — مجوز MIT
+نسخه‌ی `2.0.0` — Node.js 22.19 و بالاتر — مجوز MIT
 
 ## ۱. معرفی زرین کال
 
@@ -77,10 +77,10 @@ import { messageSendOtp } from "./src/index.js";
 
 const result = await messageSendOtp("482913", "09120000000");
 
-if (!result.success) {
-  console.log(`ارسال انجام نشد: ${result.message} (code: ${result.code})`);
+if (!result.R_Success) {
+  console.log(`ارسال انجام نشد: ${result.R_Message ?? result.R_Error} (code: ${result.R_Code})`);
 } else {
-  console.log(`کد تایید ارسال شد. شناسه‌ی پیام: ${result.data?.MsgID}`);
+  console.log(`کد تایید ارسال شد. شناسه‌ی پیام: ${result.MsgID}`);
 }
 ```
 
@@ -103,7 +103,7 @@ node dist/example.js
 
 - کلید را در پنل [my.zarincall.ir](https://my.zarincall.ir)، منوی **وب سرویس ← کلیدها** و به تعداد نامحدود بسازید.
 - فقط متغیر محیطی `ZARINCALL_TOKEN` (یا `config.token` در `src/config.ts`) را تنظیم کنید. SDK آن را به‌صورت خودکار در هدر <code dir="ltr">Authorization: Bearer {token}</code> همه‌ی درخواست‌ها قرار می‌دهد و هیچ تابعی پارامتر کلید ندارد.
-- کلید نامعتبر یا تنظیم‌نشده با `success === false` و `code === 403` برمی‌گردد (بخش ۹).
+- کلید نامعتبر یا تنظیم‌نشده با `R_Success === false` و `R_Code === 403` برمی‌گردد (بخش ۹).
 - محدودیت IP هر کلید از همان پنل تنظیم می‌شود. کلید هرگز نباید به مرورگر برسد.
 
 سه تنظیم `token`، `timeout` و `sslVerify` کنار هم در `src/config.ts` قرار دارند. پس از هر تغییر در این فایل، `npm run build` را دوباره اجرا کنید:
@@ -135,7 +135,7 @@ const result = await messageSendOtp("482913", "09120000000", 10); // ۱۰ ثان
 
 <div dir="rtl">
 
-پس از پایان Timeout، خروجی همان <code dir="ltr">ApiResult&lt;T&gt;</code> با `success === false` و متن خطا در `message` است و Promise هرگز reject نمی‌شود.
+پس از پایان Timeout، خروجی همان ساختار با `R_Success === false` و متن خطا در `R_Message` است و Promise هرگز reject نمی‌شود.
 
 ### اعتبارسنجی SSL
 
@@ -149,16 +149,18 @@ const result = await messageSendOtp("482913", "09120000000", 10); // ۱۰ ثان
 
 ## ۴. قرارداد خروجی
 
-همه‌ی توابع یک <code dir="ltr">Promise&lt;ApiResult&lt;T&gt;&gt;</code> با ساختار یکسان برمی‌گردانند:
+خروجی هر تابع همان پاسخ وب‌سرویس زرین کال است، با همان ساختار و همان نام فیلدها در OpenAPI. چهار فیلد وضعیت در همه‌ی سرویس‌ها وجود دارد:
 
 | فیلد | تایپ | توضیح |
 |---|---|---|
-| `success` | `boolean` | فقط در صورت موفقیت سرویس `true` است |
-| `code` | `number` | کد نتیجه‌ی سرویس |
-| `message` | `string \| null` | پیام سرویس یا متن خطا؛ در حالت خطا هرگز `null` نیست |
-| `data` | `T \| null` | فیلدهای نتیجه‌ی سرویس؛ در حالت خطا `null` است |
+| `R_Success` | `boolean` | فقط در صورت موفق بودن درخواست `true` است |
+| `R_Code` | `number` | کد نتیجه‌ی سرویس |
+| `R_Error` | `string \| null` | عنوان خطای سرویس |
+| `R_Message` | `string \| null` | پیام سرویس یا دلیل خطا |
 
-> همیشه اول `success` را بررسی کنید، سپس در صورت `null` نبودن `data`، مقدار آن را بخوانید.
+فیلدهای نتیجه‌ی هر سرویس، مثل `MsgID` یا `Pulse`، کنار همین چهار فیلد می‌آیند. تایپ خروجی <code dir="ltr">Promise&lt;ApiResult&lt;T&gt;&gt;</code> است و پس از بررسی `R_Success`، فیلدهای نتیجه با تایپ کامل در دسترس‌اند.
+
+> **همیشه اول `R_Success` را بررسی کنید، سپس فیلدهای نتیجه را بخوانید.**
 
 الگوی استاندارد مدیریت خطا:
 
@@ -169,16 +171,16 @@ import { userGetPulse } from "./src/index.js";
 
 const result = await userGetPulse();
 
-if (!result.success) {
-  console.log(`خطا: ${result.message} (code: ${result.code})`);
-} else if (result.data !== null) {
-  console.log(`مانده‌ی اعتبار: ${result.data.Pulse}`);
+if (!result.R_Success) {
+  console.log(`خطا: ${result.R_Message ?? result.R_Error} (code: ${result.R_Code})`);
+} else {
+  console.log(`مانده‌ی اعتبار: ${result.Pulse}`);
 }
 ```
 
 <div dir="rtl">
 
-هیچ تابعی `throw` نمی‌کند، پس `try/catch` لازم نیست. در هر شرایطی (خطای شبکه، پاسخ غیر ۲۰۰ یا پاسخ غیرقابل تبدیل) همین شیء برمی‌گردد و اگر خطایی رخ داده باشد، متن آن در `message` است.
+هیچ تابعی `throw` نمی‌کند، پس `try/catch` لازم نیست. اگر پاسخی از سرور نرسد یا قابل خواندن نباشد، همین چهار فیلد با `R_Success = false`، `R_Code = 0` و متن خطا در `R_Message` برمی‌گردند.
 
 ## ۵. فهرست کامل وب‌سرویس‌ها
 
@@ -234,17 +236,21 @@ const result = await connectionNew(
   "09120000000",
   "اتصال نرم‌افزار فروش",
 );
-console.log(result.success ? result.data?.Token : result.message);
+console.log(result.R_Success ? result.Token : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "Token": "4B7E92D0-1C5F-4A68-8E3B-F60D27A9C514"
 }
 ```
@@ -268,17 +274,21 @@ console.log(result.success ? result.data?.Token : result.message);
 import { connectionConfirm } from "./src/index.js";
 
 const result = await connectionConfirm("4B7E92D0-1C5F-4A68-8E3B-F60D27A9C514", "739204");
-console.log(result.success ? result.data?.ID : result.message);
+console.log(result.R_Success ? result.ID : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "ID": "e7b4128f-05d3-4c96-b1fa-3d68c2907e5a"
 }
 ```
@@ -301,12 +311,27 @@ console.log(result.success ? result.data?.ID : result.message);
 import { connectionIsValid } from "./src/index.js";
 
 const result = await connectionIsValid("e7b4128f-05d3-4c96-b1fa-3d68c2907e5a");
-console.log(result.success ? "نشست معتبر است." : result.message);
+console.log(result.R_Success ? "نشست معتبر است." : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-فیلد `data` در این سرویس خالی (`null`) است و نتیجه با `success` مشخص می‌شود.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 ### پایان نشست — Connection/Terminate
 
@@ -326,12 +351,27 @@ const result = await connectionTerminate(
   "a3d90c52-6e1b-4f78-8c24-5b7e19f0d643",
   "e7b4128f-05d3-4c96-b1fa-3d68c2907e5a",
 );
-console.log(result.success ? "نشست پایان یافت." : result.message);
+console.log(result.R_Success ? "نشست پایان یافت." : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-فیلد `data` در این سرویس خالی (`null`) است و نتیجه با `success` مشخص می‌شود.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 ### بررسی اتصال — Connection/Check
 
@@ -345,12 +385,12 @@ console.log(result.success ? "نشست پایان یافت." : result.message);
 import { connectionCheck } from "./src/index.js";
 
 const result = await connectionCheck();
-console.log(result.success ? result.data : result.message);
+console.log(result.R_Success ? result.R_Message : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data` یک متن است که با `ok` شروع می‌شود: `ok-639337525814345107`
+پاسخ سرور فقط یک متن است که با `ok` شروع می‌شود و SDK آن را در `R_Message` می‌گذارد؛ مثل `ok-639337525814345107`.
 
 **نکته:** این سرویس به کلید نیاز ندارد، پس درستی کلید را نشان نمی‌دهد.
 
@@ -369,17 +409,21 @@ console.log(result.success ? result.data : result.message);
 import { messageSendGet } from "./src/index.js";
 
 const result = await messageSendGet("5C1E7A90-3D42-4B8F-A6D1-92F0B3E47C18", "09120000000");
-console.log(result.success ? result.data?.MsgID : result.message);
+console.log(result.R_Success ? result.MsgID : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "8F2D6B14-70AC-4E35-9B7D-1A4C58E0D362"
 }
 ```
@@ -403,17 +447,21 @@ console.log(result.success ? result.data?.MsgID : result.message);
 import { messageSend } from "./src/index.js";
 
 const result = await messageSend("5C1E7A90-3D42-4B8F-A6D1-92F0B3E47C18", ["09120000000"]);
-console.log(result.success ? result.data?.MsgID : result.message);
+console.log(result.R_Success ? result.MsgID : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "8F2D6B14-70AC-4E35-9B7D-1A4C58E0D362"
 }
 ```
@@ -444,17 +492,21 @@ const result = await messageSendIvcGet(
   5,
   "درخواست شما دریافت شد.",
 );
-console.log(result.success ? result.data?.MsgID : result.message);
+console.log(result.R_Success ? result.MsgID : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "8F2D6B14-70AC-4E35-9B7D-1A4C58E0D362"
 }
 ```
@@ -485,17 +537,21 @@ const result = await messageSendIvc(
   5,
   "درخواست شما دریافت شد.",
 );
-console.log(result.success ? result.data?.MsgID : result.message);
+console.log(result.R_Success ? result.MsgID : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "8F2D6B14-70AC-4E35-9B7D-1A4C58E0D362"
 }
 ```
@@ -531,17 +587,21 @@ import { messageSendSmart } from "./src/index.js";
 const result = await messageSendSmart([
   { Text: "سفارش شما آماده‌ی تحویل است.", Number: "09120000000", Gender: 2, SpeechType: 1, Digit: 5 },
 ]);
-console.log(result.success ? result.data?.MsgIDs : result.message);
+console.log(result.R_Success ? result.MsgIDs : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgIDs": [
     "8F2D6B14-70AC-4E35-9B7D-1A4C58E0D362"
   ]
@@ -567,17 +627,21 @@ console.log(result.success ? result.data?.MsgIDs : result.message);
 import { messageSendOtp } from "./src/index.js";
 
 const result = await messageSendOtp("482913", "09120000000");
-console.log(result.success ? result.data?.MsgID : result.message);
+console.log(result.R_Success ? result.MsgID : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "8F2D6B14-70AC-4E35-9B7D-1A4C58E0D362"
 }
 ```
@@ -606,17 +670,21 @@ const result = await messageSendOtp2(
   "482913",
   "09120000000",
 );
-console.log(result.success ? result.data?.MsgID : result.message);
+console.log(result.R_Success ? result.MsgID : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "MsgID": "8F2D6B14-70AC-4E35-9B7D-1A4C58E0D362"
 }
 ```
@@ -639,12 +707,27 @@ console.log(result.success ? result.data?.MsgID : result.message);
 import { messageDelete } from "./src/index.js";
 
 const result = await messageDelete("8F2D6B14-70AC-4E35-9B7D-1A4C58E0D362");
-console.log(result.success ? "پیام حذف شد." : result.message);
+console.log(result.R_Success ? "پیام حذف شد." : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-فیلد `data` در این سرویس خالی (`null`) است و نتیجه با `success` مشخص می‌شود.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 **نکته:** این سرویس داده را حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
 
@@ -662,17 +745,21 @@ console.log(result.success ? "پیام حذف شد." : result.message);
 import { messageGet } from "./src/index.js";
 
 const result = await messageGet("8F2D6B14-70AC-4E35-9B7D-1A4C58E0D362");
-console.log(result.success ? [result.data?.Data.SendStatus, result.data?.Data.RecSuccess] : result.message);
+console.log(result.R_Success ? [result.Data.SendStatus, result.Data.RecSuccess] : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "Data": {
     "MsgID": "8F2D6B14-70AC-4E35-9B7D-1A4C58E0D362",
     "VoiceID": "5C1E7A90-3D42-4B8F-A6D1-92F0B3E47C18",
@@ -708,17 +795,21 @@ console.log(result.success ? [result.data?.Data.SendStatus, result.data?.Data.Re
 import { userGetPulse } from "./src/index.js";
 
 const result = await userGetPulse();
-console.log(result.success ? result.data?.Pulse : result.message);
+console.log(result.R_Success ? result.Pulse : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "Pulse": 58200
 }
 ```
@@ -747,12 +838,27 @@ const result = await userTransferPulse(
   500,
   "شارژ ماهانه‌ی کاربر",
 );
-console.log(result.success ? "اعتبار منتقل شد." : result.message);
+console.log(result.R_Success ? "اعتبار منتقل شد." : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-فیلد `data` در این سرویس خالی (`null`) است و نتیجه با `success` مشخص می‌شود.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 **نکته:** این سرویس اعتبار را از حساب شما منتقل می‌کند؛ شناسه‌ی کاربر و مقدار پالس را پیش از فراخوانی بررسی کنید.
 
@@ -783,17 +889,21 @@ const result = await userSignUp({
   firstName: "نام کاربر",
   lastName: "نام خانوادگی کاربر",
 });
-console.log(result.success ? result.data?.ID : result.message);
+console.log(result.R_Success ? result.ID : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "ID": "a3d90c52-6e1b-4f78-8c24-5b7e19f0d643"
 }
 ```
@@ -817,17 +927,21 @@ console.log(result.success ? result.data?.ID : result.message);
 import { voiceUploadFile } from "./src/index.js";
 
 const result = await voiceUploadFile("./welcome.wav");
-console.log(result.success ? result.data?.VoiceID : result.message);
+console.log(result.R_Success ? result.VoiceID : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "VoiceID": "5C1E7A90-3D42-4B8F-A6D1-92F0B3E47C18"
 }
 ```
@@ -850,17 +964,21 @@ console.log(result.success ? result.data?.VoiceID : result.message);
 import { voiceGet } from "./src/index.js";
 
 const result = await voiceGet("5C1E7A90-3D42-4B8F-A6D1-92F0B3E47C18");
-console.log(result.success ? [result.data?.Data.Title, result.data?.Data.Duration] : result.message);
+console.log(result.R_Success ? [result.Data.Title, result.Data.Duration] : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "Data": {
     "VoiceID": "5C1E7A90-3D42-4B8F-A6D1-92F0B3E47C18",
     "AddDate": "2026-12-24T10:15:00",
@@ -893,12 +1011,27 @@ console.log(result.success ? [result.data?.Data.Title, result.data?.Data.Duratio
 import { voiceDelete } from "./src/index.js";
 
 const result = await voiceDelete("5C1E7A90-3D42-4B8F-A6D1-92F0B3E47C18");
-console.log(result.success ? "فایل صوتی حذف شد." : result.message);
+console.log(result.R_Success ? "فایل صوتی حذف شد." : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-فیلد `data` در این سرویس خالی (`null`) است و نتیجه با `success` مشخص می‌شود.
+نمونه‌ی خروجی:
+
+</div>
+
+```json
+{
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null
+}
+```
+
+<div dir="rtl">
+
+این سرویس فیلد نتیجه ندارد؛ نتیجه را از `R_Success` بخوانید.
 
 **نکته:** این سرویس داده را حذف می‌کند؛ پیش از فراخوانی از درستی شناسه مطمئن شوید.
 
@@ -923,17 +1056,21 @@ console.log(result.success ? "فایل صوتی حذف شد." : result.message);
 import { voiceList } from "./src/index.js";
 
 const result = await voiceList({ page: 1, pageSize: 20 });
-console.log(result.success ? result.data?.DataList?.length : result.message);
+console.log(result.R_Success ? result.DataList?.length : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "DataList": [
     {
       "VoiceID": "5C1E7A90-3D42-4B8F-A6D1-92F0B3E47C18",
@@ -968,17 +1105,21 @@ console.log(result.success ? result.data?.DataList?.length : result.message);
 import { voiceDownload } from "./src/index.js";
 
 const result = await voiceDownload("5C1E7A90-3D42-4B8F-A6D1-92F0B3E47C18");
-console.log(result.success ? result.data?.FileName : result.message);
+console.log(result.R_Success ? result.FileName : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "FileName": "welcome.wav",
   "FileByteBase64": "UklGRiQAAABXQVZF..."
 }
@@ -1014,17 +1155,21 @@ const result = await voiceTextToVoice({
   speechType: 1,
   saveDays: 7,
 });
-console.log(result.success ? result.data?.VoiceID : result.message);
+console.log(result.R_Success ? result.VoiceID : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
 
-نمونه‌ی `data`:
+نمونه‌ی خروجی:
 
 </div>
 
 ```json
 {
+  "R_Success": true,
+  "R_Code": 200,
+  "R_Error": null,
+  "R_Message": null,
   "VoiceID": "5C1E7A90-3D42-4B8F-A6D1-92F0B3E47C18",
   "VoiceBase64": null
 }
@@ -1036,7 +1181,7 @@ console.log(result.success ? result.data?.VoiceID : result.message);
 
 ## ۷. سناریوهای پرکاربرد
 
-در هر سه سناریو ورودی پیش از ارسال بررسی می‌شود، هر مرحله یک فراخوانی دارد و پس از `success === false` برنامه پیام را نمایش می‌دهد و متوقف می‌شود. مرحله‌ی بعد فقط پس از موفقیت مرحله‌ی قبل اجرا می‌شود.
+در هر سه سناریو ورودی پیش از ارسال بررسی می‌شود، هر مرحله یک فراخوانی دارد و پس از `R_Success === false` برنامه پیام را نمایش می‌دهد و متوقف می‌شود. مرحله‌ی بعد فقط پس از موفقیت مرحله‌ی قبل اجرا می‌شود.
 
 ### سناریوی ۱: ورود با کد تایید تلفنی
 
@@ -1056,7 +1201,7 @@ export async function sendLoginCode(mobile: string): Promise<string> {
   const code = String(randomInt(100000, 1000000));
   codes.set(mobile, { code, expiresAt: Date.now() + 120_000, attempts: 0 });
   const result = await messageSendOtp(code, mobile);
-  return result.success ? "کد تایید ارسال شد." : `ارسال انجام نشد: ${result.message}`;
+  return result.R_Success ? "کد تایید ارسال شد." : `ارسال انجام نشد: ${result.R_Message ?? result.R_Error}`;
 }
 
 export function verifyLoginCode(mobile: string, input: string): boolean {
@@ -1089,19 +1234,19 @@ export async function sendTextAsVoice(text: string, number: string): Promise<str
   const voice = await voiceTextToVoice({
     title: "اطلاع‌رسانی", text, gender: 2, speechType: 1, saveDays: 7,
   });
-  if (!voice.success) return `تبدیل متن انجام نشد: ${voice.message}`;
-  if (!voice.data?.VoiceID) return "شناسه‌ی فایل صوتی دریافت نشد.";
+  if (!voice.R_Success) return `تبدیل متن انجام نشد: ${voice.R_Message ?? voice.R_Error}`;
+  if (!voice.VoiceID) return "شناسه‌ی فایل صوتی دریافت نشد.";
 
-  const sent = await messageSend(voice.data.VoiceID, [number]);
-  if (!sent.success) return `ارسال انجام نشد: ${sent.message}`;
-  return `شناسه‌ی پیام: ${sent.data?.MsgID}`; // این شناسه را نگه دارید
+  const sent = await messageSend(voice.VoiceID, [number]);
+  if (!sent.R_Success) return `ارسال انجام نشد: ${sent.R_Message ?? sent.R_Error}`;
+  return `شناسه‌ی پیام: ${sent.MsgID}`; // این شناسه را نگه دارید
 }
 
 // در یک درخواست جداگانه، با شناسه‌ی نگه‌داری‌شده
 export async function getMessageStatus(msgId: string): Promise<string> {
   const result = await messageGet(msgId);
-  if (!result.success) return `وضعیت دریافت نشد: ${result.message}`;
-  return `موفق: ${result.data?.Data.RecSuccess}، ناموفق: ${result.data?.Data.RecFailed}`;
+  if (!result.R_Success) return `وضعیت دریافت نشد: ${result.R_Message ?? result.R_Error}`;
+  return `موفق: ${result.Data.RecSuccess}، ناموفق: ${result.Data.RecFailed}`;
 }
 ```
 
@@ -1120,12 +1265,12 @@ export async function sendCampaign(voiceId: string, numbers: string[]): Promise<
   if (voiceId === "" || numbers.length === 0) return "فایل صوتی یا گیرنده مشخص نیست.";
 
   const balance = await userGetPulse();
-  if (!balance.success) return `اعتبار دریافت نشد: ${balance.message}`;
-  if (balance.data === null || balance.data.Pulse < MIN_PULSE) return "اعتبار حساب کافی نیست.";
+  if (!balance.R_Success) return `اعتبار دریافت نشد: ${balance.R_Message ?? balance.R_Error}`;
+  if (balance.Pulse < MIN_PULSE) return "اعتبار حساب کافی نیست.";
 
   const sent = await messageSend(voiceId, numbers);
-  if (!sent.success) return `ارسال انجام نشد: ${sent.message}`;
-  return `شناسه‌ی پیام: ${sent.data?.MsgID}`;
+  if (!sent.R_Success) return `ارسال انجام نشد: ${sent.R_Message ?? sent.R_Error}`;
+  return `شناسه‌ی پیام: ${sent.MsgID}`;
 }
 ```
 
@@ -1143,7 +1288,7 @@ export async function sendCampaign(voiceId: string, numbers: string[]): Promise<
 import { connectionCheck } from "./src/index.js";
 
 const result = await connectionCheck();
-console.log(result.success ? "سرور در دسترس است." : result.message);
+console.log(result.R_Success ? "سرور در دسترس است." : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
@@ -1166,7 +1311,7 @@ curl https://ws.zarincall.ir/apiv2/Connection/Check
 import { userGetPulse } from "./src/index.js";
 
 const result = await userGetPulse();
-console.log(result.success ? `کلید معتبر است. مانده: ${result.data?.Pulse}` : result.message);
+console.log(result.R_Success ? `کلید معتبر است. مانده: ${result.Pulse}` : result.R_Message ?? result.R_Error);
 ```
 
 <div dir="rtl">
@@ -1175,12 +1320,12 @@ console.log(result.success ? `کلید معتبر است. مانده: ${result.d
 
 ## ۹. مدیریت خطا
 
-فقط `success` را بررسی کنید:
+فقط `R_Success` را بررسی کنید:
 
-- مقدار `success === true` یعنی پاسخ پردازش شده و قابل استفاده است و `data` نتیجه‌ی سرویس را دارد.
-- هر چیزی غیر از آن یعنی ناموفق؛ دلیل در `message` و معادل عددی همان دلیل در `code` است.
+- مقدار `R_Success === true` یعنی سرویس موفق بوده و فیلدهای نتیجه قابل استفاده‌اند.
+- هر چیزی غیر از آن یعنی ناموفق؛ دلیل در `R_Message` یا `R_Error` و کد آن در `R_Code` است.
 
-مقدار `code === 403` یعنی مشکل کلید یا محدودیت IP آن. کد HTTP در این SDK وجود ندارد و همه‌ی پاسخ‌ها، حتی ۴۰۳، با همان قالب <code dir="ltr">ApiResult&lt;T&gt;</code> برمی‌گردند.
+مقدار `R_Code === 403` یعنی مشکل کلید یا محدودیت IP آن. پاسخ سرور با هر کد HTTP، حتی ۴۰۳، با همین ساختار برمی‌گردد.
 
 | خطای رایج | راه‌حل |
 |---|---|

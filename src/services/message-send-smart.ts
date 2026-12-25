@@ -38,7 +38,7 @@ export interface MessageSendSmartData {
  *
  * @param data فهرست پیام‌ها؛ هر عضو برای یک گیرنده
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns شناسه‌های پیام در data.MsgIDs
+ * @returns شناسه‌های پیام در MsgIDs
  */
 export function messageSendSmart(
   data: MessageSendSmartItem[],

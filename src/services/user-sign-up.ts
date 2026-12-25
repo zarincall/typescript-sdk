@@ -39,7 +39,7 @@ export interface UserSignUpData {
  * ثبت‌نام کاربر زیرمجموعه‌ی کسب‌وکار
  *
  * @param input ورودی ثبت‌نام کاربر؛ مقدار Timeout با input.timeout
- * @returns شناسه‌ی کاربر در data.ID
+ * @returns شناسه‌ی کاربر در ID
  */
 export function userSignUp(input: UserSignUpInput): Promise<ApiResult<UserSignUpData>> {
   return request<UserSignUpData>(

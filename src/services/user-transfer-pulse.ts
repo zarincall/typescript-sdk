@@ -18,15 +18,15 @@ const URL = "https://ws.zarincall.ir/apiv2/User/TransferPulse";
  * @param pulseAmount مقدار پالس برای انتقال
  * @param description شرح انتقال
  * @param timeout مقدار Timeout به ثانیه؛ پیش‌فرض از تنظیم سراسری
- * @returns موفقیت در success؛ data در این سرویس خالی است
+ * @returns نتیجه در R_Success
  */
 export function userTransferPulse(
   userId: string,
   pulseAmount: number,
   description: string,
   timeout?: number,
-): Promise<ApiResult<null>> {
-  return request<null>(
+): Promise<ApiResult> {
+  return request(
     URL,
     { UserID: userId, PulseAmount: pulseAmount, Description: description },
     timeout,
